@@ -3,6 +3,7 @@ import { EDITION } from './edition.js';
 import { icon } from './icons.js';
 import { esc, time, dayLabel, dayKey, toast, DAY, startOfDay } from './ui.js';
 import { whoTone } from './premium/alerts.js';
+import { addFromChat } from './pages/album.js';
 
 /*
  * Discussion de famille en direct : un seul fil pour tous les profils, stocké sur le NAS (chat.php).
@@ -165,6 +166,7 @@ function openMenu(m) {
   if (m.text) acts.push({ k: 'text', ic: 'copy', label: links.length ? 'Copier tout le message' : 'Copier le message' });
   if (links.length) acts.push({ k: 'open', ic: 'link', label: 'Ouvrir le lien' });
   if (m.share) acts.push({ k: 'share', ic: 'copy', label: 'Copier le contenu partagé' });
+  if (m.img) acts.push({ k: 'album', ic: 'image', label: 'Ajouter à l’album photo' });
   if (m.img) acts.push({ k: 'img', ic: 'download', label: m.orig ? 'Enregistrer l’original' : 'Enregistrer la photo' });
   if (mine) acts.push({ k: 'del', ic: 'trash', label: 'Supprimer pour tous', danger: true });
   const menu = document.createElement('div'); menu.className = 'chat-menu';
@@ -179,6 +181,7 @@ function openMenu(m) {
     else if (a.k === 'text') copyText(m.text, 'Message copié');
     else if (a.k === 'share') copyText(shareText(m), 'Copié');
     else if (a.k === 'open') window.open(hrefOf(links[0]), '_blank', 'noopener');
+    else if (a.k === 'album') addFromChat(m);
     else if (a.k === 'img') { const l = document.createElement('a'); l.href = photoUrl(m, true); l.download = m.fname || m.img; document.body.appendChild(l); l.click(); l.remove(); }
     else if (a.k === 'del') {
       if (!confirm('Supprimer ce message pour toute la famille ?')) return;

@@ -1098,3 +1098,33 @@ body:has(.feed-banner)[data-chat="on"] .miniplayer { bottom: calc(var(--tabbar-h
 .chat-viewer-bar { display: flex; align-items: center; gap: 10px; padding: calc(env(safe-area-inset-top) + 10px) 12px 10px; color: #fff; font-size: .85rem; }
 .chat-viewer img { flex: 1; min-height: 0; width: 100%; object-fit: contain; }
 .chat-viewer-note { color: #fff; text-align: center; margin: auto; padding: 24px; }
+
+/* Album photo */
+.album-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.album-cell { position: relative; aspect-ratio: 1; overflow: hidden; border-radius: 6px; background: var(--seg-track); padding: 0; }
+.album-cell img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.album-heic { display: grid; place-items: center; height: 100%; color: var(--text-2); gap: 2px; }
+.album-print { position: absolute; right: 4px; bottom: 4px; display: inline-flex; align-items: center; gap: 3px; padding: 2px 6px; border-radius: 999px; background: rgba(0, 0, 0, .65); color: #fff; font-size: .68rem; font-weight: 800; }
+.album-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.album-row:last-child { border-bottom: 0; }
+.album-thumb { width: 56px; height: 56px; border-radius: 10px; overflow: hidden; flex: none; background: var(--seg-track); display: grid; place-items: center; padding: 0; }
+.album-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.album-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.album-meta b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.album-meta small { color: var(--text-2); }
+.stepper { display: inline-flex; align-items: center; gap: 8px; }
+.album-viewer { position: fixed; inset: 0; z-index: 250; background: #000; display: flex; flex-direction: column; color: #fff; animation: chatFade .15s; }
+.av-bar { display: flex; align-items: center; gap: 10px; padding: calc(env(safe-area-inset-top) + 8px) 12px 8px; }
+.av-bar .grow { min-width: 0; display: flex; flex-direction: column; }
+.av-bar b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.av-bar small { opacity: .75; font-size: .72rem; }
+.av-stage { position: relative; flex: 1; min-height: 0; display: grid; place-items: center; touch-action: pan-y; }
+.av-stage img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.av-note { padding: 24px; text-align: center; }
+.av-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 40px; height: 56px; display: grid; place-items: center; color: #fff; background: rgba(0, 0, 0, .35); border-radius: 10px; }
+.av-prev { left: 6px; } .av-next { right: 6px; }
+.av-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; padding: 10px 12px calc(env(safe-area-inset-bottom) + 12px); }
+.av-actions .btn { color: var(--text); }
+.av-print { display: inline-flex; align-items: center; gap: 8px; }
+.av-print.is-on { padding: 4px 10px; border-radius: 999px; background: color-mix(in srgb, var(--accent, #E07F62) 35%, #000); }
+.album-up { margin-bottom: 12px; }

@@ -3,6 +3,7 @@ import { icon } from '../icons.js';
 import { esc, dayLabel, ageLabel, ago, startOfDay } from '../ui.js';
 import { enabledModules, modInfo } from '../modules.js';
 import { PREMIUM } from '../edition.js';
+import { albumSummary } from './album.js';
 import { uiOf } from '../premium/ui.js';
 import { nextEventLine } from './agenda.js';
 import { maisonSummary } from './maison.js';
@@ -40,6 +41,7 @@ function summary(s, m) {
   if (m.id === 'finance') return budgetSummary(s);
   if (m.id === 'medical') return santeSummary(s);
   if (m.id === 'vacation') return vacancesSummary(s);
+  if (m.id === 'album') return albumSummary();
   return m.desc;
 }
 

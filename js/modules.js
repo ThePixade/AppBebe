@@ -15,6 +15,7 @@ export const MODULES = [
   { id: 'finance',   label: 'Budget',             desc: 'Dépenses, budget du mois, qui doit quoi',                              icon: 'wallet',   tone: 'sage',   ready: true,  route: 'budget', routes: ['budget'] },
   { id: 'medical',   label: 'Santé',              desc: 'Carnet de santé de chacun, vaccins, ordonnances, rendez-vous médicaux', icon: 'stetho',   tone: 'brick',  ready: true,  route: 'sante', routes: ['sante'] },
   { id: 'vacation',  label: 'Vacances',           desc: 'Préparer un voyage : itinéraire, valises, budget',                     icon: 'plane',    tone: 'gold',   ready: true,  route: 'vacances', routes: ['vacances'] },
+  { id: 'album',     label: 'Album photo',        desc: 'Photos de famille en qualité d’origine, à garder et à imprimer',      icon: 'image',    tone: 'yellow', ready: true,  route: 'album', routes: ['album'] },
   { id: 'maison',    label: 'Maison',             desc: 'Courses, tâches ménagères, menus de la semaine',                       icon: 'home',     tone: 'peach',  ready: true,  route: 'maison', routes: ['maison'] },
 ];
 

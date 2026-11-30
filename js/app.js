@@ -13,6 +13,7 @@ import * as food from './pages/food.js';
 import * as parents from './pages/parents.js';
 import * as sleep from './pages/sleep.js';
 import * as routine from './pages/routine.js';
+import * as album from './pages/album.js';
 import * as stats from './pages/stats.js';
 import * as plan from './pages/plan.js';
 import * as agenda from './pages/agenda.js';
@@ -24,7 +25,7 @@ import { applyUi } from './premium/ui.js';
 import { renderNav, mountNav } from './premium/nav.js';
 import { initChat } from './chat.js';
 
-const routes = { hub, maison, budget, sante, vacances, home, food, parents, sleep, routine, stats, plan, agenda };
+const routes = { hub, maison, budget, sante, vacances, home, food, parents, sleep, routine, album, stats, plan, agenda };
 // Édition Premium : l'accueil devient le tableau de bord, et la page Apparence existe.
 if (PREMIUM) { routes.hub = dashboard; routes.perso = perso; }
 const scope = createScope();
