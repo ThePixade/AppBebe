@@ -64,6 +64,9 @@ Application web progressive (PWA) installable sur téléphone, **sans serveur ni
 ## Discussion de famille (v0.8.0)
 Bouton flottant en bas à droite (appui long sur un message : copier, copier le lien, supprimer ; liens cliquables ; notifications désactivables) : un fil unique partagé par tous les profils, en direct (texte, emojis, photos, partage d'un élément : courses, rendez-vous, tâches, mémo), avec pastille de messages non lus. Les messages sont stockés sur le NAS par `chat.php` (fichier `appfamille-chat.php` + dossier `appfamille-chat-img`, 500 derniers messages). Sans NAS, le bouton n'apparaît pas.
 
+## Photos en qualité d'origine, notifications du bas retirées (v0.11.0)
+Dans la discussion, les photos sont envoyées **sans aucune recompression** (fichier d'origine, jusqu'à 60 Mo, plusieurs à la fois) ; un aperçu léger (1600 px) est généré sur le NAS si l'extension PHP GD est présente, et toucher la photo ouvre l'original en plein écran avec « Enregistrer ». Si le NAS refuse un fichier trop lourd, repli automatique en haute qualité (2560 px). Le fichier `.user.ini` relève les limites PHP (64 Mo). La bannière « Papa a noté… » en bas de la page Bébé est supprimée.
+
 ## Activité récente et popups (v0.10.2)
 Les lignes d'« Activité récente » (AppPre) ouvrent un détail en popup ; sur AppFamille, toucher « Repas » / « Couches » du résumé ou la bannière d'activité ouvre aussi un popup. (L'édition de test « AppDesign » a été retirée : on garde le design d'origine.)
 

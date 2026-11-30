@@ -157,8 +157,7 @@ export function render(s) {
     </section>
     ${orgBarHtml('la page Bébé')}
     ${body}
-    ${orgTrayHtml(hidden.map((w) => ({ id: w.id, label: BABY_BLOCKS[w.id] })))}
-    ${feedBanner(s)}`;
+    ${orgTrayHtml(hidden.map((w) => ({ id: w.id, label: BABY_BLOCKS[w.id] })))}`;
 }
 
 /* ---------- Organisation de la page Bébé (même moteur que l'accueil) ---------- */
@@ -192,33 +191,14 @@ export function eventRow(e) {
     </button>`;
 }
 
-/** Dernière action du co-parent / de la nounou (sinon la dernière tout court). */
-function feedBanner(s) {
-  const recent = [...s.events].filter((e) => Date.now() - e.at < 2 * 864e5).sort((a, b) => b.at - a.at);
-  const e = recent.find((x) => x.by !== s.me) || recent[0];
-  if (!e || e.id === s.bannerSeen) return '';
-  const child = s.children.find((c) => c.id === e.childId);
-  const mine = e.by === s.me;
-  const tone = { Maman: 'salmon', Papa: 'slate', Nounou: 'sage' }[e.by] || 'pearl';
-  return `
-    <div class="feed-banner tone-${tone}" role="status" data-id="${e.id}" title="Glisser pour retirer">
-      <span class="avatar-mini">${esc(e.by[0])}</span>
-      <span class="fb-text"><b>${mine ? 'Vous avez' : `${esc(e.by)} a`}</b> ${esc(action(e, child?.name || 'bébé'))}</span>
-      <span class="faint" data-live="banner" data-at="${e.at}">${ago(e.at)}</span>
-    </div>`;
-}
 
 export function mount(el, scope) {
   mountBaby(el, BABY_CTX);
   const pa = takePending('home');
   if (pa) setTimeout(() => { const c0 = activeChild(store.state); if (c0) ({ feed: () => openFeed(c0), diaper: () => openDiaper(c0), sleep: () => toggleSleep(c0) })[pa]?.(); }, 60);
-  const banner = $('.feed-banner', el);
-  if (banner) swipeDismiss(banner, () => { banner.remove(); store.update((s) => { s.bannerSeen = banner.dataset.id; }, { silent: true }); }, { baseTransform: 'translateX(-50%)' });
   el.addEventListener('click', (e) => {
     const st = e.target.closest('[data-detail]');
     if (st) { e.preventDefault(); openBabyDetail(st.dataset.detail); return; }
-    const bn = e.target.closest('.feed-banner');
-    if (bn?.dataset.id) { openEvent(bn.dataset.id); return; }
     const b = e.target.closest('[data-act]');
     if (!b) return;
     const c = activeChild(store.state);

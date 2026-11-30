@@ -1088,3 +1088,13 @@ body:has(.feed-banner)[data-chat="on"] .miniplayer { bottom: calc(var(--tabbar-h
 .hit-line { display: block; width: 100%; text-align: left; font-size: .875rem; color: var(--text-2); padding: 3px 0; }
 .hit-line:active, .mini-hit:active { opacity: .6; }
 .dw .mini-stats .mini-hit span { display: block; }
+
+/* Photos en qualité d'origine */
+.chat-orig { display: block; opacity: .75; font-size: .66rem; margin: 2px 0 0; }
+.chat-img[data-view] { cursor: zoom-in; }
+.chat-file { display: flex; align-items: center; gap: 10px; text-align: left; padding: 10px 12px; border-radius: 12px; background: rgba(127, 127, 127, .14); color: inherit; }
+.chat-file small { display: block; opacity: .8; }
+.chat-viewer { position: absolute; inset: 0; z-index: 6; background: #000; display: flex; flex-direction: column; animation: chatFade .15s; }
+.chat-viewer-bar { display: flex; align-items: center; gap: 10px; padding: calc(env(safe-area-inset-top) + 10px) 12px 10px; color: #fff; font-size: .85rem; }
+.chat-viewer img { flex: 1; min-height: 0; width: 100%; object-fit: contain; }
+.chat-viewer-note { color: #fff; text-align: center; margin: auto; padding: 24px; }
