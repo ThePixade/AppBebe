@@ -1128,3 +1128,6 @@ body:has(.feed-banner)[data-chat="on"] .miniplayer { bottom: calc(var(--tabbar-h
 .av-print { display: inline-flex; align-items: center; gap: 8px; }
 .av-print.is-on { padding: 4px 10px; border-radius: 999px; background: color-mix(in srgb, var(--accent, #E07F62) 35%, #000); }
 .album-up { margin-bottom: 12px; }
+body[data-navlabels="off"] .npb span { display: none; }
+body[data-navlabels="off"] .npb { gap: 0; }
+.npb { background: none; border: 0; font-family: inherit; }

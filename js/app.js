@@ -21,7 +21,7 @@ import { initMiniPlayer } from './miniplayer.js';
 import { PREMIUM } from './edition.js';
 import * as dashboard from './premium/dashboard.js';
 import * as perso from './premium/customize.js';
-import { applyUi } from './premium/ui.js';
+import { applyUi, uiOf } from './premium/ui.js';
 import { renderNav, mountNav } from './premium/nav.js';
 import { initChat } from './chat.js';
 
@@ -33,6 +33,7 @@ let currentRoute = null;
 
 function updateNav(route, on) {
   document.body.dataset.nav = on ? 'on' : 'off';
+  document.body.dataset.navlabels = uiOf(store.state).navLabels === false ? 'off' : 'on';
   if (on) $('#appnav .appnav-inner').innerHTML = renderNav(store.state, route);
 }
 

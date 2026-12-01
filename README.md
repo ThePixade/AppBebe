@@ -64,6 +64,9 @@ Application web progressive (PWA) installable sur téléphone, **sans serveur ni
 ## Discussion de famille (v0.8.0)
 Bouton flottant en bas à droite (appui long sur un message : copier, copier le lien, supprimer ; liens cliquables ; notifications désactivables) : un fil unique partagé par tous les profils, en direct (texte, emojis, photos, partage d'un élément : courses, rendez-vous, tâches, mémo), avec pastille de messages non lus. Les messages sont stockés sur le NAS par `chat.php` (fichier `appfamille-chat.php` + dossier `appfamille-chat-img`, 500 derniers messages). Sans NAS, le bouton n'apparaît pas.
 
+## Barre du bas modulable (v0.12.1)
+Appui long sur la barre (ou Réglages > « Personnaliser la barre du bas », ou Apparence) : choisir jusqu'à 6 éléments (Accueil, modules dont l'Album, pages Routine / Repas / Sommeil, Discussion, Réglages, bouton « + »), les réordonner, placer le « + » où l'on veut, afficher ou masquer les noms. Disponible dans toutes les éditions ; réglage synchronisé entre appareils.
+
 ## Album photo (v0.12.0)
 Nouveau module **Album photo** (à activer dans Réglages > Mes modules) : photos de famille hors discussion, en qualité d'origine (`album.php`, fichiers sur le NAS), classées par album, visionneuse plein écran (glisser, légende, enregistrer l'original), et liste **À imprimer** (nombre de tirages par photo, export `.zip` des originaux, partage direct, « marquer comme imprimées »). Une photo reçue dans la discussion peut être ajoutée à l'album (appui long).
 

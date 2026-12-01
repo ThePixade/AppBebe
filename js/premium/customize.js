@@ -5,7 +5,7 @@ import { hubHeader } from '../pages/hub.js';
 import { uiOf, setUi, applyPreset, resetUi, ACCENTS, BG_LIGHT, BG_DARK, FONTS, GRADIENTS, RADII, DENSITIES, CARD_STYLES, PRESETS, DEFAULT_UI } from './ui.js';
 import { MODULES, enabledModules, modInfo } from '../modules.js';
 import { actionsFor } from './actions.js';
-import { navIdsOf } from './nav.js';
+import { navIdsOf, barOf, BAR_MAX } from './nav.js';
 import { WIDGETS, layoutOf } from './dashboard.js';
 
 /* Page « Apparence » (édition Premium) : tout se règle ici, et l'app change en direct. */
@@ -52,9 +52,9 @@ export function render(s) {
       <button class="btn btn-ghost btn-sm mt-12" data-modreset="${m.id}">Rétablir le nom, l'icône et la couleur</button></details>`; }).join('');
   const navOrder = navIdsOf(s).filter((id) => mods.some((m) => m.id === id));
   const nav = `
-    <p class="label">Barre du bas <small class="faint">(jusqu'à 4 modules)</small></p>
-    ${navOrder.length ? navOrder.map((id, i) => { const m = mods.find((x) => x.id === id); return `<div class="row-between nav-row"><span class="row" style="gap:10px"><span class="dot-ic" style="--tone:var(--${m.tone})">${icon(m.icon, 16)}</span>${esc(m.label)}</span><span class="row" style="gap:4px"><button class="icon-btn icon-btn-sm" data-navmove="${id}" data-d="-1" ${i === 0 ? 'disabled' : ''} aria-label="Monter">${icon('up', 16)}</button><button class="icon-btn icon-btn-sm" data-navmove="${id}" data-d="1" ${i === navOrder.length - 1 ? 'disabled' : ''} aria-label="Descendre">${icon('down', 16)}</button></span></div>`; }).join('') : '<p class="small faint">Aucun module dans la barre : activez-les dans la liste ci-dessus.</p>'}
-    <div class="row-between mt-16"><span class="grow"><b style="display:block">Bouton « + » au centre</b><span class="small muted">Ajout rapide en un geste</span></span><label class="switch"><input type="checkbox" data-flag="navPlus" ${ui.navPlus ? 'checked' : ''}><span class="track"></span></label></div>
+    <p class="label">Barre du bas</p>
+    <p class="small muted">Choisissez les éléments, leur ordre, la place du bouton « + » et l'affichage des noms. (Astuce : un appui long sur la barre ouvre aussi cet éditeur.)</p>
+    <button class="btn btn-primary btn-block btn-sm mt-12" data-bar-edit>${icon('settings', 16)} Modifier la barre du bas</button>
     <p class="label mt-16">Raccourcis <small class="faint">(accueil et bouton « + », jusqu'à 6)</small></p>
     <div class="chips">${acts.map((a) => `<button class="chip tone-${a.tone} ${ui.shortcuts.includes(a.id) ? 'is-on' : ''}" data-short="${a.id}">${esc(a.label)}</button>`).join('')}</div>`;
   const SZ = { S: 'Petit', M: 'Moyen', L: 'Grand' };
@@ -95,9 +95,9 @@ export function mount(el) {
     else if (t.matches('[data-text]')) setUi({ [t.dataset.text]: t.value.trim() });
     else if (t.matches('[data-modtext]')) { const id = t.dataset.modtext, mods = { ...ui().mods }; mods[id] = { ...(mods[id] || {}), label: t.value.trim() }; setUi({ mods }); }
     else if (t.matches('[data-nav]')) {
-      let nav = navIdsOf(store.state).filter((x) => x !== t.dataset.nav);
-      if (t.checked) { if (nav.length >= 4) { toast('4 modules au maximum dans la barre'); store.refresh(); return; } nav = [...nav, t.dataset.nav]; }
-      setUi({ nav });
+      let bar = barOf(store.state).filter((x) => x !== t.dataset.nav);
+      if (t.checked) { if (bar.length >= BAR_MAX) { toast(`${BAR_MAX} éléments au maximum dans la barre`); store.refresh(); return; } bar = [...bar, t.dataset.nav]; }
+      setUi({ bar });
     } else if (t.matches('[data-import-ui]')) importUi(t.files[0]);
   });
   el.addEventListener('click', (e) => {
@@ -106,7 +106,6 @@ export function mount(el) {
     else if (b.dataset.pre) applyPreset(b.dataset.pre);
     else if (b.dataset.modset) { const id = b.dataset.modset, mods = { ...ui().mods }; mods[id] = { ...(mods[id] || {}), [b.dataset.k]: b.dataset.v }; setUi({ mods }); }
     else if (b.dataset.modreset) { const mods = { ...ui().mods }; delete mods[b.dataset.modreset]; setUi({ mods }); }
-    else if (b.dataset.navmove) { const nav = [...navIdsOf(store.state)], i = nav.indexOf(b.dataset.navmove), j = i + +b.dataset.d; if (j < 0 || j >= nav.length) return; [nav[i], nav[j]] = [nav[j], nav[i]]; setUi({ nav }); }
     else if (b.dataset.short) { let sc = [...ui().shortcuts]; sc = sc.includes(b.dataset.short) ? sc.filter((x) => x !== b.dataset.short) : [...sc, b.dataset.short]; if (sc.length > 6) { toast('6 raccourcis au maximum'); return; } setUi({ shortcuts: sc }); }
     else if (b.dataset.wsize) { const lay = layoutOf(store.state).map(({ id, size, hidden }) => ({ id, size: id === b.dataset.wsize ? b.dataset.v : size, hidden: !!hidden })); setUi({ widgets: lay }); }
     else if (b.matches('[data-home-reset]')) { setUi({ widgets: null }); toast('Accueil rétabli'); }
