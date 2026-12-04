@@ -1131,3 +1131,24 @@ body:has(.feed-banner)[data-chat="on"] .miniplayer { bottom: calc(var(--tabbar-h
 body[data-navlabels="off"] .npb span { display: none; }
 body[data-navlabels="off"] .npb { gap: 0; }
 .npb { background: none; border: 0; font-family: inherit; }
+
+/* ---------- Cartes de l'accueil : lisibles même en demi-largeur (iPhone) ---------- */
+.dash { align-items: stretch; }                                   /* deux cartes côte à côte : même hauteur, pas de trous */
+.dw-head { flex-wrap: nowrap; min-width: 0; }
+.dw-head b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dw-head .dot-badge { flex: none; }
+.dw-more { flex: none; }
+.dw[data-size="S"] .dw-more-l { display: none; }                  /* en demi-largeur : seule la flèche, le titre garde la place */
+.dw[data-size="S"] .dw-more { padding: 4px 0 4px 6px; }
+/* statistiques du bloc Bébé : en demi-largeur, une ligne par chiffre au lieu de trois colonnes qui se chevauchent */
+.dw[data-size="S"] .mini-stats { grid-template-columns: 1fr; gap: 6px; text-align: left; padding-top: 10px; }
+.dw[data-size="S"] .mini-stats > * { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.dw[data-size="S"] .mini-stats .mini-hit span { display: inline; }
+.dw .mini-stats b { white-space: nowrap; }
+.dw .hit-line, .dw p.small { line-height: 1.35; }
+.dw[data-size="S"] .hit-line, .dw[data-size="S"] p.small { font-size: .8rem; }
+.dw[data-size="S"] .check-text { font-size: .85rem; line-height: 1.25; }
+.dw[data-size="S"] .check { gap: 10px; padding: 9px 0; }
+.dw[data-size="S"] .check-box { width: 22px; height: 22px; }
+.dw[data-size="S"] .menu-mini p { font-size: .82rem; }
+.dw[data-size="S"] .amount-value, .dw[data-size="S"] .big-num { font-size: 1.5rem; }

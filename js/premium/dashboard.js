@@ -179,7 +179,7 @@ function shell(w, def, r, i) {
   const attrs = `data-w="${w.id}" data-size="${w.size}" style="${jig}" tabindex="${editing ? 0 : -1}" aria-label="${esc(def.label)}"`;
   if (r.plain) return `<section class="dw dw-plain" ${attrs}>${badges}${r.html}</section>`;
   return `<section class="dw card" ${attrs}>${badges}
-    <header class="dw-head"><b>${r.title}</b>${r.badge ? `<span class="dot-badge" style="margin-left:6px">${r.badge}</span>` : ''}${r.more ? `<a class="dw-more" href="${r.more[0]}"${r.more[2] ? ` data-tab="${r.more[2]}"` : ''}>${esc(r.more[1])} ${icon('chevronRight', 13)}</a>` : ''}</header>
+    <header class="dw-head"><b>${r.title}</b>${r.badge ? `<span class="dot-badge" style="margin-left:6px">${r.badge}</span>` : ''}${r.more ? `<a class="dw-more" href="${r.more[0]}"${r.more[2] ? ` data-tab="${r.more[2]}"` : ''} aria-label="${esc(r.more[1])}"><span class="dw-more-l">${esc(r.more[1])}</span>${icon('chevronRight', 13)}</a>` : ''}</header>
     <div class="dw-body">${r.html}</div></section>`;
 }
 
