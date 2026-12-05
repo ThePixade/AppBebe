@@ -138,7 +138,7 @@ export function render(s) {
 
   return `
     ${hubHeader(s, { back: true })}
-    <section class="hero"><p class="eyebrow">Agenda commun</p><h1 class="title">Rendez-vous &amp; vacances</h1></section>
+    <section class="hero"><p class="eyebrow">Calendrier commun</p><h1 class="title">Rendez-vous, tâches &amp; vacances</h1></section>
     <div class="chips-row" style="margin:-4px 0 14px">${[['all', 'Tout'], ...cats.map((k) => [k, CATS[k].label])].map(([k, l]) => `<button class="pill-btn ${catFilter === k ? 'is-on' : ''}" data-act="cat" data-v="${k}">${esc(l)}</button>`).join('')}</div>
 
     <section class="card cal">

@@ -1,16 +1,15 @@
 import { icon } from '../icons.js';
 import { esc, openSheet, toast } from '../ui.js';
-import { store, activeChild, moduleOn } from '../store.js';
+import { moduleOn } from '../store.js';
 import { uiOf, setUi } from './ui.js';
 import { modInfo, enabledModules, moduleOfRoute } from '../modules.js';
 import { openPlus } from './actions.js';
-import { openQuickAdd } from '../pages/home.js';
 
 /*
- * Barre de navigation du bas : la même dans toutes les éditions, et MODULABLE (appui long sur la barre, ou Réglages) :
+ * Barre de navigation du bas (par défaut : Aujourd'hui · Calendrier · « + » · Partage · Plus), la même dans toutes les éditions, et MODULABLE (appui long sur la barre, ou Réglages) :
  * on choisit les éléments (Accueil, modules, pages de Bébé, discussion, réglages), leur ordre, la place du bouton « + »
  * et l'affichage des noms. Les sections d'un module (Journée / Repas / Parents…) sont des onglets en haut de page.
- * Le « + » s'adapte à l'endroit : dans Bébé, l'ajout rapide de bébé ; ailleurs, les raccourcis de la famille.
+ * Le « + » ouvre toujours le même menu d'ajout (bébé, dépense, rendez-vous, courses…).
  */
 
 export const BAR_MAX = 6;
@@ -18,37 +17,36 @@ export const BAR_MAX = 6;
 /** Tous les éléments possibles de la barre, avec ce qu'ils font. */
 export function catalog(s) {
   const baby = moduleOn(s, 'baby');
-  const list = [{ id: 'hub', label: 'Accueil', icon: 'home', tone: 'salmon', href: '#/hub' }];
-  for (const m of enabledModules(s)) { const i = modInfo(s, m.id); list.push({ id: m.id, label: i.label, icon: i.icon, tone: i.tone, href: `#/${i.route}`, module: m.id }); }
+  const list = [{ id: 'hub', label: 'Aujourd’hui', icon: 'sun', tone: 'salmon', href: '#/hub' }];
+  for (const m of enabledModules(s)) { if (m.id === 'album') continue; const i = modInfo(s, m.id); list.push({ id: m.id, label: i.label, icon: i.icon, tone: i.tone, href: `#/${i.route}`, module: m.id }); }
+  list.push({ id: 'share', label: 'Partage', icon: 'chat', tone: 'yellow', href: '#/partage', route: 'partage', alt: ['album'] },
+    { id: 'more', label: 'Plus', icon: 'grid', tone: 'pearl', href: '#/plus', route: 'plus', alt: ['reglages', 'parents', 'routine', 'perso'] });
   if (baby) list.push({ id: 'routine', label: 'Routine', icon: 'clock', tone: 'sage', href: '#/routine', route: 'routine' },
     { id: 'food', label: 'Repas', icon: 'bottle', tone: 'salmon', href: '#/food', route: 'food' },
     { id: 'sleep', label: 'Sommeil', icon: 'moon', tone: 'slate', href: '#/sleep', route: 'sleep' });
   list.push({ id: 'chat', label: 'Discussion', icon: 'chat', tone: 'salmon', action: 'chat' }, { id: 'settings', label: 'Réglages', icon: 'settings', tone: 'pearl', action: 'settings' },
-    { id: 'plus', label: 'Bouton « + »', icon: 'plus', tone: 'salmon', plus: true });
+    { id: 'add', label: 'Bouton « + »', icon: 'plus', tone: 'salmon', plus: true });
   return list;
 }
 
-/** Disposition de la barre : celle choisie, sinon automatique (Accueil + 3 premiers modules, « + » au milieu). */
+/** Disposition de la barre : celle choisie, sinon automatique : Aujourd'hui · Calendrier · « + » · Partage · Plus. */
 export function barOf(s) {
   const ui = uiOf(s), cat = catalog(s), ok = new Set(cat.map((c) => c.id));
-  if (Array.isArray(ui.bar)) return [...new Set(ui.bar.filter((id) => ok.has(id)))].slice(0, BAR_MAX);
-  const on = enabledModules(s).map((m) => m.id);
-  const mods = (Array.isArray(ui.nav) ? ui.nav.filter((id) => on.includes(id)) : on.slice(0, 3)).slice(0, 4);
-  const items = ['hub', ...mods];
-  if (ui.navPlus || false) items.splice(Math.ceil(items.length / 2), 0, 'plus');
-  return items;
+  if (Array.isArray(ui.bar) && ui.barV === 2) return [...new Set(ui.bar.map((id) => (id === 'plus' ? 'add' : id)).filter((id) => ok.has(id)))].slice(0, BAR_MAX);
+  return ['hub', ...(ok.has('agenda') ? ['agenda'] : []), 'add', 'share', 'more'];
 }
 /** Modules présents dans la barre (utilisé par la page Apparence). */
 export const navIdsOf = (s) => barOf(s).filter((id) => enabledModules(s).some((m) => m.id === id));
 
 export function navItems(s, route) {
-  const cat = Object.fromEntries(catalog(s).map((c) => [c.id, c])), baby = moduleOfRoute(route) === 'baby';
+  const cat = Object.fromEntries(catalog(s).map((c) => [c.id, c]));
   const ids = barOf(s);
-  const items = ids.map((id) => cat[id]).filter(Boolean).map((c) => c.plus ? { plus: true } : {
-    ...c, active: c.id === 'hub' ? route === 'hub' : c.module ? moduleOfRoute(route) === c.module && !(ids.includes('routine') && route === 'routine' || ids.includes('food') && route === 'food' || ids.includes('sleep') && route === 'sleep')
-      : c.route ? route === c.route : false });
-  if (baby && !items.some((i) => i.plus)) items.splice(Math.ceil(items.length / 2), 0, { plus: true });   // dans Bébé, l'ajout rapide reste à portée
-  return items;
+  const subRoutes = ['routine', 'food', 'sleep'].filter((r) => ids.includes(r));
+  return ids.map((id) => cat[id]).filter(Boolean).map((c) => c.plus ? { plus: true } : {
+    ...c, active: c.id === 'hub' ? route === 'hub'
+      : c.module ? moduleOfRoute(route) === c.module && !subRoutes.includes(route)
+      : c.id === 'more' ? ((route === 'plus' || (c.alt || []).includes(route)) && !subRoutes.includes(route)) || (!!moduleOfRoute(route) && !ids.includes(moduleOfRoute(route)) && !subRoutes.includes(route))   // une page d'un module absent de la barre : on est « dans Plus »
+      : c.route ? route === c.route || (c.alt || []).includes(route) : false });
 }
 
 export function renderNav(s, route) {
@@ -74,11 +72,11 @@ export function openBarEditor() {
           <div class="row-between mt-16"><span class="grow"><b style="display:block">Afficher les noms</b><span class="small muted">Sous chaque icône</span></span><label class="switch"><input type="checkbox" data-blabels ${uiOf(s).navLabels === false ? '' : 'checked'}><span class="track"></span></label></div>
           <div class="grid-2 mt-16"><button class="btn btn-ghost" data-breset>Automatique</button><button class="btn btn-primary" data-bok>Terminé</button></div>`;
       };
-      const save = (bar) => { setUi({ bar }); draw(); };
+      const save = (bar) => { setUi({ bar, barV: 2 }); draw(); };
       body.addEventListener('click', (e) => {
         const b = e.target.closest('button'); if (!b) return; const bar = barOf(store.state);
         if (b.matches('[data-bok]')) return api.close();
-        if (b.matches('[data-breset]')) { setUi({ bar: null, nav: null, navPlus: true }); return draw(); }
+        if (b.matches('[data-breset]')) { setUi({ bar: null, barV: 2 }); return draw(); }
         if (b.dataset.badd) { if (bar.length >= BAR_MAX) return toast(`${BAR_MAX} éléments au maximum`); return save([...bar, b.dataset.badd]); }
         if (b.dataset.brm) return save(bar.filter((x) => x !== b.dataset.brm));
         if (b.dataset.bm) { const i = bar.indexOf(b.dataset.bm), j = i + +b.dataset.d; if (j < 0 || j >= bar.length) return; [bar[i], bar[j]] = [bar[j], bar[i]]; save(bar); }
@@ -100,7 +98,7 @@ export function mountNav(root) {
     if (e.target.closest('[data-nav-chat]')) { (await import('../chat.js')).openChat(); return; }
     if (!e.target.closest('[data-nav-plus]')) return;
     const route = location.hash.replace(/^#\/?/, '');
-    if (moduleOfRoute(route) === 'baby' && activeChild(store.state)) openQuickAdd(); else openPlus();
+    openPlus();
   }, true);
   document.addEventListener('click', (e) => { if (e.target.closest('[data-bar-edit]')) { e.preventDefault(); import('../ui.js').then((u) => u.closeSheet(true)); setTimeout(openBarEditor, 80); } });
 }

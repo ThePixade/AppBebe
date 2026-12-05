@@ -55,19 +55,19 @@ export function render(s) {
     <p class="label">Barre du bas</p>
     <p class="small muted">Choisissez les éléments, leur ordre, la place du bouton « + » et l'affichage des noms. (Astuce : un appui long sur la barre ouvre aussi cet éditeur.)</p>
     <button class="btn btn-primary btn-block btn-sm mt-12" data-bar-edit>${icon('settings', 16)} Modifier la barre du bas</button>
-    <p class="label mt-16">Raccourcis <small class="faint">(accueil et bouton « + », jusqu'à 6)</small></p>
+    <p class="label mt-16">Raccourcis <small class="faint">(Aujourd’hui et bouton « + », jusqu'à 6)</small></p>
     <div class="chips">${acts.map((a) => `<button class="chip tone-${a.tone} ${ui.shortcuts.includes(a.id) ? 'is-on' : ''}" data-short="${a.id}">${esc(a.label)}</button>`).join('')}</div>`;
   const SZ = { S: 'Petit', M: 'Moyen', L: 'Grand' };
   const sizes = layoutOf(s).filter((w) => WIDGETS[w.id].sizes.length > 1).map((w) => `<div class="row-between nav-row" style="gap:8px"><span class="grow">${esc(WIDGETS[w.id].label)}${w.hidden ? ' <small class="faint">(masqué)</small>' : ''}</span><span class="seg" style="flex:0 0 auto">${WIDGETS[w.id].sizes.map((z) => `<button type="button" class="${w.size === z ? 'is-on' : ''}" data-wsize="${w.id}" data-v="${z}">${SZ[z]}</button>`).join('')}</span></div>`).join('');
   const home = `
     <p class="label">Taille des blocs</p>
     <div class="list-group">${sizes}</div>
-    <p class="small muted">Déplacez, redimensionnez et masquez les cases de l'accueil : alertes, prises du jour, rendez-vous, bébé, budget, courses…</p>
-    <div class="grid-2 mt-12"><a class="btn btn-primary btn-sm" href="#/hub" data-go-edit>${icon('settings', 16)} Organiser l'accueil</a><button class="btn btn-ghost btn-sm" data-home-reset>Rétablir l'accueil</button></div>`;
+    <p class="small muted">Déplacez, redimensionnez et masquez les cases d’« Aujourd’hui » : alertes, prises du jour, rendez-vous, bébé, budget, courses…</p>
+    <div class="grid-2 mt-12"><a class="btn btn-primary btn-sm" href="#/hub" data-go-edit>${icon('settings', 16)} Organiser « Aujourd’hui »</a><button class="btn btn-ghost btn-sm" data-home-reset>Rétablir l'accueil</button></div>`;
   const backup = `
     <p class="small muted">Gardez votre apparence ou partagez-la avec un autre appareil.</p>
     <div class="grid-2 mt-12"><button class="btn btn-ghost btn-sm" data-export-ui>${icon('download', 16)} Exporter</button><label class="btn btn-ghost btn-sm">${icon('upload', 16)} Importer<input type="file" accept="application/json" hidden data-import-ui></label></div>
-    <button class="btn btn-danger btn-block btn-sm mt-12" data-reset-ui>Tout réinitialiser (apparence et accueil)</button>`;
+    <button class="btn btn-danger btn-block btn-sm mt-12" data-reset-ui>Tout réinitialiser (apparence et Aujourd’hui)</button>`;
   return `
     ${hubHeader(s, { back: true })}
     <section class="hero"><p class="eyebrow">Version Premium · démo</p><h1 class="title">Apparence et<br>personnalisation</h1><p class="subtitle">Tout se règle ici et change en direct, sur tous les écrans.</p></section>
@@ -79,7 +79,7 @@ export function render(s) {
     ${sec('family', 'Ma famille', family)}
     ${sec('modules', 'Mes modules', modules || '<p class="small faint">Aucun module activé.</p>', 'nom, icône, couleur')}
     ${sec('nav', 'Navigation et raccourcis', nav)}
-    ${sec('home', 'Accueil', home)}
+    ${sec('home', 'Aujourd’hui', home)}
     ${sec('backup', 'Sauvegarde de mon apparence', backup)}`;
 }
 
@@ -97,7 +97,7 @@ export function mount(el) {
     else if (t.matches('[data-nav]')) {
       let bar = barOf(store.state).filter((x) => x !== t.dataset.nav);
       if (t.checked) { if (bar.length >= BAR_MAX) { toast(`${BAR_MAX} éléments au maximum dans la barre`); store.refresh(); return; } bar = [...bar, t.dataset.nav]; }
-      setUi({ bar });
+      setUi({ bar, barV: 2 });
     } else if (t.matches('[data-import-ui]')) importUi(t.files[0]);
   });
   el.addEventListener('click', (e) => {
@@ -108,8 +108,8 @@ export function mount(el) {
     else if (b.dataset.modreset) { const mods = { ...ui().mods }; delete mods[b.dataset.modreset]; setUi({ mods }); }
     else if (b.dataset.short) { let sc = [...ui().shortcuts]; sc = sc.includes(b.dataset.short) ? sc.filter((x) => x !== b.dataset.short) : [...sc, b.dataset.short]; if (sc.length > 6) { toast('6 raccourcis au maximum'); return; } setUi({ shortcuts: sc }); }
     else if (b.dataset.wsize) { const lay = layoutOf(store.state).map(({ id, size, hidden }) => ({ id, size: id === b.dataset.wsize ? b.dataset.v : size, hidden: !!hidden })); setUi({ widgets: lay }); }
-    else if (b.matches('[data-home-reset]')) { setUi({ widgets: null }); toast('Accueil rétabli'); }
-    else if (b.matches('[data-reset-ui]')) { if (confirm("Réinitialiser toute l'apparence et l'accueil ?")) { resetUi(); toast('Apparence réinitialisée'); } }
+    else if (b.matches('[data-home-reset]')) { setUi({ widgets: null }); toast('« Aujourd’hui » rétabli'); }
+    else if (b.matches('[data-reset-ui]')) { if (confirm("Réinitialiser toute l'apparence et « Aujourd'hui » ?")) { resetUi(); toast('Apparence réinitialisée'); } }
     else if (b.matches('[data-export-ui]')) exportUi();
   });
 }

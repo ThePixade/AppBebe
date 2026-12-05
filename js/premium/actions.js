@@ -64,9 +64,10 @@ export const actionsFor = (s) => Object.entries(ACTIONS).filter(([, a]) => !a.mo
 /** Feuille « + » : les raccourcis choisis d'abord, puis toutes les autres actions. */
 export function openPlus() {
   const s = store.state, ui = uiOf(s), all = actionsFor(s);
-  const first = ui.shortcuts.map((id) => all.find((a) => a.id === id)).filter(Boolean), rest = all.filter((a) => !first.includes(a));
+  const babyFirst = ['feed', 'diaper', 'sleep'].map((id) => all.find((a) => a.id === id)).filter(Boolean);
+  const first = [...babyFirst, ...ui.shortcuts.map((id) => all.find((a) => a.id === id)).filter((a) => a && !babyFirst.includes(a))], rest = all.filter((a) => !first.includes(a));
   openSheet({
-    title: 'Ajouter', subtitle: 'Vos raccourcis, puis toutes les actions',
+    title: 'Ajouter', subtitle: 'Bébé, vos raccourcis, puis toutes les actions',
     content: `<div class="menu-grid">${[...first, ...rest].map((a) => `<button class="menu-item tone-${a.tone}" data-k="${a.id}"><span class="ac-icon">${icon(a.icon, 22)}</span>${esc(a.label)}</button>`).join('')}</div>`,
     onMount(body, api) {
       body.addEventListener('click', (e) => {

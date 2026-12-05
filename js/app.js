@@ -3,7 +3,6 @@ import { initSync } from './sync.js';
 import { $, $$, createScope, closeSheet } from './ui.js';
 import { renderOnboarding, mountOnboarding, openProfiles, openChildForm } from './profiles.js';
 import { renderModuleSetup, mountModuleSetup, moduleOfRoute, defaultRoute, adoptHint, ensureHint, openArrivalNotice } from './modules.js';
-import * as hub from './pages/hub.js';
 import * as maison from './pages/maison.js';
 import * as budget from './pages/budget.js';
 import * as sante from './pages/sante.js';
@@ -14,6 +13,9 @@ import * as parents from './pages/parents.js';
 import * as sleep from './pages/sleep.js';
 import * as routine from './pages/routine.js';
 import * as album from './pages/album.js';
+import * as share from './pages/share.js';
+import * as more from './pages/more.js';
+import * as settings from './pages/settings.js';
 import * as stats from './pages/stats.js';
 import * as plan from './pages/plan.js';
 import * as agenda from './pages/agenda.js';
@@ -25,9 +27,9 @@ import { applyUi, uiOf } from './premium/ui.js';
 import { renderNav, mountNav } from './premium/nav.js';
 import { initChat } from './chat.js';
 
-const routes = { hub, maison, budget, sante, vacances, home, food, parents, sleep, routine, album, stats, plan, agenda };
+const routes = { hub: dashboard, partage: share, plus: more, reglages: settings, maison, budget, sante, vacances, home, food, parents, sleep, routine, album, stats, plan, agenda };
 // Édition Premium : l'accueil devient le tableau de bord, et la page Apparence existe.
-if (PREMIUM) { routes.hub = dashboard; routes.perso = perso; }
+if (PREMIUM) routes.perso = perso;
 const scope = createScope();
 let currentRoute = null;
 
@@ -100,7 +102,17 @@ function render() {
   if (store.state.modulesNotice) setTimeout(openArrivalNotice, 450);
 }
 
-/* « Organiser l'accueil » (depuis Réglages ou Apparence) : on ouvre l'accueil directement en mode organisation. */
+/* Raccourci vers un onglet de Maison (ex. les courses depuis la page Stock de Bébé). */
+document.addEventListener('click', (e) => { const l = e.target.closest('[data-maison-tab]'); if (l) maison.showTab(l.dataset.maisonTab); });
+/* « Organiser la page Bébé » (depuis Réglages ou Plus) : on ouvre la page Bébé directement en mode organisation. */
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('[data-baby-edit]')) return;
+  try { sessionStorage.setItem('baby-edit', '1'); } catch { /* stockage indisponible */ }
+  closeSheet(true);
+  if (location.hash === '#/home') setTimeout(render, 0);
+});
+
+/* « Organiser Aujourd'hui » (depuis Réglages ou Apparence) : on ouvre l'accueil directement en mode organisation. */
 document.addEventListener('click', (e) => {
   if (!e.target.closest('[data-go-edit]')) return;
   try { sessionStorage.setItem('dash-edit', '1'); } catch { /* stockage indisponible */ }
@@ -117,7 +129,7 @@ document.addEventListener('click', (e) => {
     const next = resolvedTheme(store.state) === 'dark' ? 'light' : 'dark';
     store.update((s) => { s.theme = next; });
   } else if (act === 'profiles') openProfiles();
-  else if (act === 'add-child') openChildForm();
+  else if (act === 'add-child') openProfiles();
   else if (act === 'settings') openProfiles();
 });
 
@@ -125,7 +137,7 @@ initMiniPlayer();
 initChat();
 
 mountNav($('#appnav'));
-window.addEventListener('hashchange', () => { closeSheet(true); if (PREMIUM) dashboard.stopEditing(); render(); });
+window.addEventListener('hashchange', () => { closeSheet(true); dashboard.stopEditing(); render(); });
 store.subscribe(render);
 // Le thème « auto » suit l'heure : on vérifie chaque minute.
 setInterval(() => { if (store.state.theme === 'auto') applyTheme(); }, 60000);

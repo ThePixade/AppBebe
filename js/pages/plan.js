@@ -25,9 +25,14 @@ export function render(s) {
   return `
     ${appHeader(s)}
     <a class="back-link" href="#/home">${icon('chevronLeft', 16)} Bébé</a>
-    <section class="hero"><p class="eyebrow">Organisation</p><h1 class="title">Stock &amp; listes</h1></section>
-    ${seg('ptab', [['stock', 'Stock'], ['lists', 'Listes']], tab)}
-    <div class="mt-16">${tab === 'stock' ? stockView(s) : listsView(s)}</div>`;
+    <section class="hero"><p class="eyebrow">Organisation</p><h1 class="title">Stock de bébé</h1></section>
+    <div class="mt-16">${stockView(s)}${coursesCard(s)}</div>`;
+}
+
+/** Les courses n'existent qu'à un seul endroit : Maison. Ici, un simple raccourci. */
+function coursesCard(s) {
+  const shop = s.lists.find((l) => l.kind === 'shop'), n = (shop?.items || []).filter((i) => !i.done).length;
+  return `<a class="card mt-16 row-between" href="#/maison" data-maison-tab="shop" style="text-decoration:none;color:inherit"><span class="row" style="gap:12px"><span class="dot-ic">${icon('cart', 18)}</span><span><b>Courses</b><br><small class="muted">${n ? `${n} à acheter` : 'Rien à acheter'} · la liste est dans Maison</small></span></span>${icon('chevronRight', 16)}</a>`;
 }
 
 /* ---------- Stock ---------- */

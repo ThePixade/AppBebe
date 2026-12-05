@@ -74,7 +74,7 @@ function updateBadge() {
   if (!fab) return;
   const n = unread(), b = fab.querySelector('.chat-badge');
   b.hidden = !n; b.textContent = n > 9 ? '9+' : n;
-  fab.hidden = open || ['onboarding', 'sleep'].includes(document.body.dataset.page);
+  fab.hidden = open || ['onboarding', 'sleep', 'partage'].includes(document.body.dataset.page);
 }
 
 /* ------------------------------------------------------------ liens et presse-papiers */
@@ -127,6 +127,8 @@ function renderMsgs(stick) {
   box.innerHTML = msgs.length ? msgs.map((m, i) => msgHtml(m, msgs[i - 1])).join('') : `<div class="chat-empty">${icon('chat', 34)}<b>Aucun message</b><span>Écrivez le premier : toute la famille le verra ici en direct.</span></div>`;
   if (stick || nearEnd) box.scrollTop = box.scrollHeight;
 }
+
+export const chatInfo = () => ({ available, msgs: msgs.slice(-4), unread: unread(), me: me() });
 
 export function openChat() {
   if (open) return;

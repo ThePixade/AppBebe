@@ -64,6 +64,9 @@ Application web progressive (PWA) installable sur téléphone, **sans serveur ni
 ## Discussion de famille (v0.8.0)
 Bouton flottant en bas à droite (appui long sur un message : copier, copier le lien, supprimer ; liens cliquables ; notifications désactivables) : un fil unique partagé par tous les profils, en direct (texte, emojis, photos, partage d'un élément : courses, rendez-vous, tâches, mémo), avec pastille de messages non lus. Les messages sont stockés sur le NAS par `chat.php` (fichier `appfamille-chat.php` + dossier `appfamille-chat-img`, 500 derniers messages). Sans NAS, le bouton n'apparaît pas.
 
+## Nouvelle organisation (v0.14.0)
+Barre du bas par défaut : **Aujourd'hui · Calendrier · « + » · Partage · Plus** (toujours modulable). **Aujourd'hui** = tableau de bord (dans les deux éditions). **Calendrier** = rendez-vous + tâches + vacances. **« + »** = un seul menu d'ajout (bébé d'abord). **Partage** = Discussion, Photos, À imprimer. **Plus** = Routine, Parents, les espaces (Bébé, Budget, Santé, Vacances, Maison) et les réglages. **Réglages** = une seule page (Moi, Enfants, Modules, Affichage, Données). Doublons supprimés : les courses n'existent que dans Maison (Bébé garde le stock), Parents et Routine sortent de Bébé, plus de double bouton Discussion.
+
 ## Automatisations : Home Assistant / assistant vocal (v0.13.0)
 `hook.php` permet d'ajouter une couche (`action=diaper&kind=wet|dirty|mixed`) ou un biberon (`action=bottle&ml=120`) depuis une automatisation (Home Assistant, raccourci…). Désactivé tant que le fichier secret `appfamille-hook-token` n'existe pas à côté du fichier de données ; le secret se transmet dans l'en-tête `X-Token`. L'événement apparaît dans l'app à la prochaine synchronisation (quelques secondes).
 

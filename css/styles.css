@@ -1152,3 +1152,11 @@ body[data-navlabels="off"] .npb { gap: 0; }
 .dw[data-size="S"] .check-box { width: 22px; height: 22px; }
 .dw[data-size="S"] .menu-mini p { font-size: .82rem; }
 .dw[data-size="S"] .amount-value, .dw[data-size="S"] .big-num { font-size: 1.5rem; }
+
+/* Réglages, Plus, Partage */
+.set-h { font-size: 1.05rem; font-weight: 800; margin: 0 0 12px; letter-spacing: -.01em; }
+.set-h small { font-weight: 600; font-size: .72rem; }
+.share-chat { display: flex; flex-direction: column; gap: 8px; }
+.share-chat p { margin: 0; padding: 8px 12px; border-radius: 14px; background: var(--seg-track); line-height: 1.35; }
+.share-chat p.is-mine { background: color-mix(in srgb, var(--salmon) 14%, var(--surface)); }
+.share-chat small { display: block; color: var(--text-3); margin-top: 2px; font-size: .7rem; }

@@ -66,7 +66,7 @@ function wMeds(s, size) {
 function wAgenda(s, size) {
   if (!moduleOn(s, 'agenda')) return null;
   const evs = (s.agenda || []).filter(isUpcoming).sort((a, b) => a.start - b.start).slice(0, size === 'L' ? 8 : 5);
-  return { title: 'Prochains rendez-vous', more: ['#/agenda', 'Agenda'], html: evs.length ? `<div class="list-group">${evs.map((e) => { const c = CATS[catOfEvent(e, s)], d = new Date(Math.max(e.start, startOfDay())); return `<a class="entry" href="#/agenda" data-agenda-cat="${catOfEvent(e, s)}" data-agenda-day="${startOfDay(e.start)}"><span class="date-badge" style="--tone:var(--${c.tone})"><b>${d.getDate()}</b><small>${esc(d.toLocaleDateString('fr-FR', { month: 'short' }))}</small></span><span class="entry-body"><b>${esc(e.title)}</b><small>${esc(relDay(e.start))}${e.allDay ? '' : ` · ${time(e.start)}`} · ${esc(c.label)}${e.place ? ` · ${esc(e.place)}` : ''}</small></span></a>`; }).join('')}</div>` : empty('Rien de prévu pour le moment.') };
+  return { title: 'Prochains rendez-vous', more: ['#/agenda', 'Calendrier'], html: evs.length ? `<div class="list-group">${evs.map((e) => { const c = CATS[catOfEvent(e, s)], d = new Date(Math.max(e.start, startOfDay())); return `<a class="entry" href="#/agenda" data-agenda-cat="${catOfEvent(e, s)}" data-agenda-day="${startOfDay(e.start)}"><span class="date-badge" style="--tone:var(--${c.tone})"><b>${d.getDate()}</b><small>${esc(d.toLocaleDateString('fr-FR', { month: 'short' }))}</small></span><span class="entry-body"><b>${esc(e.title)}</b><small>${esc(relDay(e.start))}${e.allDay ? '' : ` · ${time(e.start)}`} · ${esc(c.label)}${e.place ? ` · ${esc(e.place)}` : ''}</small></span></a>`; }).join('')}</div>` : empty('Rien de prévu pour le moment.') };
 }
 
 function wBaby(s, size) {
@@ -143,14 +143,21 @@ function wShortcuts(s) {
   return { title: 'Raccourcis', html: acts.length ? `<div class="short-grid">${acts.map((a) => `<button class="short-btn tone-${a.tone}" data-act="action" data-a="${a.id}"><span class="ac-icon">${icon(a.icon, 20)}</span><span>${esc(a.label)}</span></button>`).join('')}</div>` : empty('Choisissez vos raccourcis dans Personnaliser.') };
 }
 
+function wRoutine(s) {
+  const rows = (s.routines || []).filter((r) => r.who === s.me || r.who === 'baby');
+  if (!rows.length) return null;
+  const done = (s.routineDone || {})[dayKey()] || {}, now = new Date(), hm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+  const sorted = rows.sort((a, b) => a.time.localeCompare(b.time)), todo = sorted.filter((r) => !done[r.id]), next = (todo.filter((r) => r.time >= hm).length ? todo.filter((r) => r.time >= hm) : todo).slice(0, 3);
+  return { title: 'Routine du jour', badge: `${sorted.length - todo.length}/${sorted.length}`, more: ['#/routine', 'Routine'], html: next.length ? `<div class="list-group">${next.map((r) => `<button class="check" data-act="rcheck" data-id="${r.id}"><span class="check-box">${icon('check', 14)}</span><span class="check-text"><b class="num">${esc(r.time.replace(':', ' h '))}</b> ${esc(r.title)}<small>${r.who === 'baby' ? 'Bébé' : esc(r.who)}</small></span></button>`).join('')}</div>` : empty('Journée terminée, bravo !') };
+}
 function wModules(s) {
   const mods = enabledModules(s).map((m) => modInfo(s, m.id));
-  return { title: 'Mes modules', html: `<div class="short-grid">${mods.map((m) => `<a class="short-btn tone-${m.tone}" href="#/${m.route}"><span class="ac-icon">${icon(m.icon, 20)}</span><span>${esc(m.label)}</span></a>`).join('')}</div>` };
+  return { title: 'Mes espaces', html: `<div class="short-grid">${mods.map((m) => `<a class="short-btn tone-${m.tone}" href="#/${m.route}"><span class="ac-icon">${icon(m.icon, 20)}</span><span>${esc(m.label)}</span></a>`).join('')}<a class="short-btn tone-pearl" href="#/plus"><span class="ac-icon">${icon('grid', 20)}</span><span>Plus</span></a></div>` };
 }
 
 export const WIDGETS = {
   hello: { label: 'Bonjour et résumé', sizes: ['M'], render: wHello }, alerts: { label: 'À surveiller', sizes: ['M', 'L'], render: wAlerts },
-  meds: { label: 'Prises du jour', sizes: ['M', 'L'], render: wMeds }, agenda: { label: 'Prochains rendez-vous', sizes: ['M', 'L'], render: wAgenda },
+  meds: { label: 'Prises du jour', sizes: ['M', 'L'], render: wMeds }, agenda: { label: 'Prochains rendez-vous', sizes: ['M', 'L'], render: wAgenda }, routine: { label: 'Routine du jour', sizes: ['M'], render: wRoutine },
   baby: { label: 'Bébé', sizes: ['S', 'M'], render: wBaby }, budget: { label: 'Budget du mois', sizes: ['S', 'M'], render: wBudget },
   shop: { label: 'Courses', sizes: ['S', 'M', 'L'], render: wShop }, menu: { label: 'Menu du jour', sizes: ['S', 'M'], render: wMenu },
   chores: { label: 'Tâches à faire', sizes: ['M', 'L'], render: wChores }, trip: { label: 'Prochain voyage', sizes: ['S', 'M'], render: wTrip },
@@ -158,7 +165,7 @@ export const WIDGETS = {
   memo: { label: 'Mémo de la famille', sizes: ['S', 'M'], render: wMemo }, shortcuts: { label: 'Raccourcis', sizes: ['M'], render: wShortcuts },
   modules: { label: 'Mes modules', sizes: ['M'], render: wModules },
 };
-const DEFAULT_LAYOUT = [['hello', 'M'], ['alerts', 'M'], ['meds', 'M'], ['agenda', 'M'], ['baby', 'S'], ['budget', 'S'], ['shop', 'S'], ['menu', 'S'], ['chores', 'M'], ['trip', 'M'], ['goals', 'M'], ['activity', 'M'], ['memo', 'M'], ['shortcuts', 'M'], ['modules', 'M']];
+const DEFAULT_LAYOUT = [['hello', 'M'], ['alerts', 'M'], ['meds', 'M'], ['agenda', 'M'], ['routine', 'M'], ['baby', 'S'], ['budget', 'S'], ['shop', 'S'], ['menu', 'S'], ['chores', 'M'], ['trip', 'M'], ['goals', 'M'], ['activity', 'M'], ['memo', 'M'], ['shortcuts', 'M'], ['modules', 'M']];
 
 /** Disposition de l'accueil : celle de l'utilisateur, complétée des widgets qu'il n'a jamais vus. */
 export function layoutOf(s) {
@@ -192,8 +199,8 @@ export function render(s) {
   }
   return `
     ${hubHeader(s)}
-    <div class="org-bar card" role="region" aria-label="Organisation de l'accueil">
-      <p><b>Organisez votre accueil</b></p>
+    <div class="org-bar card" role="region" aria-label="Organisation d'Aujourd'hui">
+      <p><b>Organisez « Aujourd’hui »</b></p>
       <p class="small muted">Maintenez un bloc appuyé, puis faites-le glisser où vous voulez. Le bouton rouge masque un bloc, la pastille noire en change la taille.</p>
       <div class="grid-2 mt-12"><button class="btn btn-primary btn-sm" data-act="edit-done">${icon('check', 16)} Terminé</button><button class="btn btn-ghost btn-sm" data-act="w-reset">Rétablir par défaut</button></div>
     </div>
@@ -373,6 +380,7 @@ export function mount(el) {
       case 'chore': doneChore(id); break;
       case 'shop-toggle': store.update((s) => { const x = (s.lists.find((l) => l.kind === 'shop')?.items || []).find((it) => it.id === id); if (x) { x.done = true; x.doneBy = s.me; } }); break;
       case 'action': ACTIONS[b.dataset.a]?.run(); break;
+      case 'rcheck': store.update((s) => { s.routineDone ||= {}; const day = (s.routineDone[dayKey()] ||= {}); if (day[id]) delete day[id]; else day[id] = s.me; }); break;
       case 'baby-detail': openBabyDetail(b.dataset.k); break;
       case 'activity': openActivity(b.dataset.kind, b.dataset.ref, b.dataset.href); break;
     }

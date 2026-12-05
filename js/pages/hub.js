@@ -13,12 +13,12 @@ import { vacancesSummary } from './vacances.js';
 import { resolvedTheme } from '../store.js';
 
 /** En-tête de l'espace commun (hub, pages sans enfant) : thème et réglages. */
-export function hubHeader(s, { back = false, title = 'AppFamille' } = {}) {
+export function hubHeader(s, { back = false, backTo = '#/hub', backLabel = 'Aujourd’hui', title = 'AppFamille' } = {}) {
   const dark = resolvedTheme(s) === 'dark';
   return `
   <header class="app-header">
     ${back
-      ? `<a class="pill-btn" href="#/hub">${icon('chevronLeft', 16)}Accueil</a>`
+      ? `<a class="pill-btn" href="${backTo}">${icon('chevronLeft', 16)}${esc(backLabel)}</a>`
       : `<div class="hub-brand"><span class="ob-logo ob-logo-sm">${icon('grid', 20)}</span><b>${esc((PREMIUM && uiOf(s).familyName) || title)}</b></div>`}
     <div class="header-actions">
       ${PREMIUM ? `<a class="icon-btn" href="#/perso" aria-label="Apparence et personnalisation">${icon('palette', 20)}</a>` : ''}
@@ -29,7 +29,7 @@ export function hubHeader(s, { back = false, title = 'AppFamille' } = {}) {
 }
 
 /** Résumé d'une ligne affiché sur la tuile d'un module. */
-function summary(s, m) {
+export function summary(s, m) {
   if (m.id === 'baby') {
     const c = activeChild(s);
     if (!c) return 'Ajouter un enfant';
@@ -43,23 +43,4 @@ function summary(s, m) {
   if (m.id === 'vacation') return vacancesSummary(s);
   if (m.id === 'album') return albumSummary();
   return m.desc;
-}
-
-export function render(s) {
-  const mods = enabledModules(s).map((m) => modInfo(s, m.id));
-  return `
-    ${hubHeader(s)}
-    <section class="hero">
-      <p class="eyebrow">${dayLabel()}</p>
-      <h1 class="title">Bonjour ${esc(s.me)}</h1>
-    </section>
-    <div class="hub-grid">
-      ${mods.map((m) => `
-        <a class="card hub-tile tone-${m.tone}" href="#/${m.route}" style="--tone:var(--${m.tone})">
-          <span class="dot-ic hub-ic">${icon(m.icon, 24)}</span>
-          <span class="hub-text"><b>${esc(m.label)}</b><small>${esc(summary(s, m))}</small></span>
-          ${icon('chevronRight', 16)}
-        </a>`).join('')}
-    </div>
-    <button class="btn btn-ghost btn-block mt-20" data-global="settings">${icon('plus', 18)} Ajouter ou retirer des modules</button>`;
 }

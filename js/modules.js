@@ -10,12 +10,12 @@ import { PREMIUM } from './edition.js';
  *  - route : page d'entrée du module (#/route) ; routes : toutes les pages qui lui appartiennent.
  */
 export const MODULES = [
-  { id: 'baby',      label: 'Bébé',               desc: 'Repas, couches, sommeil, croissance, diversification, espace parents', icon: 'baby',     tone: 'salmon', ready: true,  route: 'home', routes: ['home', 'food', 'parents', 'sleep', 'routine', 'stats', 'plan'] },
-  { id: 'agenda',    label: 'Agenda',             desc: 'Rendez-vous, fêtes et départs partagés en famille',                    icon: 'calendar', tone: 'slate',  ready: true,  route: 'agenda', routes: ['agenda'] },
+  { id: 'baby',      label: 'Bébé',               desc: 'Repas, couches, sommeil, croissance, diversification, stock', icon: 'baby',     tone: 'salmon', ready: true,  route: 'home', routes: ['home', 'food', 'sleep', 'stats', 'plan'] },
+  { id: 'agenda',    label: 'Calendrier',         desc: 'Rendez-vous, tâches, fêtes et départs partagés en famille',                    icon: 'calendar', tone: 'slate',  ready: true,  route: 'agenda', routes: ['agenda'] },
   { id: 'finance',   label: 'Budget',             desc: 'Dépenses, budget du mois, qui doit quoi',                              icon: 'wallet',   tone: 'sage',   ready: true,  route: 'budget', routes: ['budget'] },
   { id: 'medical',   label: 'Santé',              desc: 'Carnet de santé de chacun, vaccins, ordonnances, rendez-vous médicaux', icon: 'stetho',   tone: 'brick',  ready: true,  route: 'sante', routes: ['sante'] },
   { id: 'vacation',  label: 'Vacances',           desc: 'Préparer un voyage : itinéraire, valises, budget',                     icon: 'plane',    tone: 'gold',   ready: true,  route: 'vacances', routes: ['vacances'] },
-  { id: 'album',     label: 'Album photo',        desc: 'Photos de famille en qualité d’origine, à garder et à imprimer',      icon: 'image',    tone: 'yellow', ready: true,  route: 'album', routes: ['album'] },
+  { id: 'album',     label: 'Photos',             desc: 'Album de famille en qualité d’origine, à garder et à imprimer (dans Partage)',      icon: 'image',    tone: 'yellow', ready: true,  route: 'album', routes: ['album'] },
   { id: 'maison',    label: 'Maison',             desc: 'Courses, tâches ménagères, menus de la semaine',                       icon: 'home',     tone: 'peach',  ready: true,  route: 'maison', routes: ['maison'] },
 ];
 
@@ -34,11 +34,7 @@ export function moduleOfRoute(route) {
 }
 
 /** Page d'ouverture : directement Bébé si c'est le seul module, sinon le hub. */
-export function defaultRoute(s) {
-  if (PREMIUM) return 'hub';
-  const on = enabledModules(s);
-  return on.length === 1 ? on[0].route : 'hub';
-}
+export function defaultRoute() { return 'hub'; }   // « Aujourd'hui »
 
 /* ---------- Choix des modules : propre à chaque appareil, avec la config de la famille comme point de départ ---------- */
 const ROLES = ['Maman', 'Papa', 'Nounou'];

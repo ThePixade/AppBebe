@@ -144,77 +144,10 @@ export function mountOnboarding(main) {
   bindChildForm(root, {}, () => toast('Tout est prêt ✨'));
 }
 
-/* ---------- Profils & réglages ---------- */
-export function openProfiles() {
-  openSheet({
-    title: 'Profils & réglages',
-    content: '',
-    onMount(body) {
-      const draw = () => {
-        const s = store.state;
-        const cur = activeChild(s);
-        const baby = !!s.modules?.baby;
-        body.innerHTML = `
-          <button class="btn btn-ghost btn-block" data-bar-edit>${icon('grid', 18)} Personnaliser la barre du bas</button>
-          ${EDITION.premium ? `<div class="grid-2 mt-8"><a class="btn btn-primary" href="#/perso">${icon('palette', 18)} Apparence</a><a class="btn btn-ghost" href="#/hub" data-go-edit>${icon('settings', 18)} Organiser l'accueil</a></div>` : ''}
-          <div class="field ${EDITION.premium ? 'mt-16' : ''}"><span>Mes modules <small class="faint">(propres à cet appareil)</small></span>${modulePickerHtml(s)}
-            ${(() => { const h = hintOf(s); return h && JSON.stringify(Object.keys(h.modules).filter((k) => h.modules[k]).sort()) !== JSON.stringify(Object.keys(s.modules || {}).filter((k) => s.modules[k]).sort()) ? `<button class="btn btn-ghost btn-sm mt-8" data-use-hint>Reprendre la configuration ${h.by ? `de ${esc(h.by)}` : 'de la famille'}</button>` : ''; })()}
-            <p class="small faint mt-8">Ce choix ne change rien pour les autres : chacun voit les modules qu'il veut, les données restent communes.</p></div>
-          ${baby ? `<div class="field mt-24"><span>Enfants</span></div>` : ''}
-          <div class="stack" style="gap:4px" ${baby ? '' : 'hidden'}>
-            ${s.children.map((c) => `
-              <div class="profile-row ${c.id === cur?.id ? 'is-active' : ''}">
-                <button class="row grow" data-pick="${c.id}" style="text-align:left">${avatar(c, 44)}
-                  <span class="grow"><b>${esc(c.name)}</b><br><span class="small muted">${ageLabel(c.birth)}</span></span>
-                </button>
-                ${c.id === cur?.id ? `<span class="badge tone-sage">${icon('check', 14)} Actif</span>` : ''}
-                <button class="icon-btn icon-btn-sm" data-edit="${c.id}" aria-label="Modifier ${esc(c.name)}">${icon('edit', 16)}</button>
-              </div>`).join('')}
-          </div>
-          ${baby ? `<button class="btn btn-ghost btn-block mt-12" data-add>${icon('plus', 18)} Ajouter un enfant</button>` : ''}
+/* ---------- Profils & réglages : une seule page (#/reglages), voir pages/settings.js ---------- */
+export function openProfiles() { closeSheet(true); location.hash = '#/reglages'; }
 
-          <div class="field mt-24"><span>J'utilise l'app en tant que</span>${seg('me', ROLES.map((r) => [r, r]), s.me)}</div>
-          <div class="field"><span>Apparence</span>${seg('theme', [['auto', 'Auto'], ['dark', 'Sombre'], ['light', 'Clair']], s.theme)}</div>
-          <p class="small faint" style="margin-top:-8px">« Auto » passe en mode sombre de 19 h à 8 h.</p>
-
-          <div class="field mt-24"><span>Mes données</span>
-            <div class="grid-2">
-              <button class="btn btn-sm" data-export>${icon('download', 16)} Exporter</button>
-              <label class="btn btn-sm">${icon('upload', 16)} Importer<input type="file" accept="application/json" data-import hidden></label>
-            </div>
-          </div>
-          ${syncBlock()}
-          <p class="small faint mt-16" style="text-align:center">${EDITION.name}${EDITION.premium ? ' (démo)' : ''} · version ${APP_VERSION}</p>`;
-      };
-      body.addEventListener('click', (e) => {
-        const t = e.target.closest('button');
-        if (!t) return;
-        if (t.dataset.pick) { store.update((s) => { s.activeChild = t.dataset.pick; }); closeSheet(); }
-        else if (t.dataset.edit) openChildForm(store.state.children.find((c) => c.id === t.dataset.edit));
-        else if (t.hasAttribute('data-add')) openChildForm();
-        else if (t.dataset.seg === 'me') { store.update((s) => { s.me = t.dataset.v; s.meChosen = true; }); draw(); }
-        else if (t.dataset.seg === 'theme') { store.update((s) => { s.theme = t.dataset.v; }); draw(); }
-        else if (t.hasAttribute('data-use-hint')) { const h = hintOf(store.state); if (h) { publishModules({ ...h.modules }); draw(); } }
-        else if (t.hasAttribute('data-export')) exportData();
-        else if (t.hasAttribute('data-sync')) syncNow().then(draw);
-      });
-      body.addEventListener('change', (e) => {
-        if (e.target.matches('[data-import]')) importData(e.target.files[0]);
-        else if (e.target.matches('[data-module]')) {
-          const next = readPicker(body);
-          if (!Object.keys(next).length) { e.target.checked = true; toast('Gardez au moins un module'); return; }
-          publishModules(next);
-          // Bébé activé sans enfant : l'app passe à la création du profil.
-          if (next.baby && !store.state.children.length) { closeSheet(); return; }
-          draw();
-        }
-      });
-      draw();
-    },
-  });
-}
-
-function syncBlock() {
+export function syncBlock() {
   if (!sync.available) {
     return `<p class="small faint">Vos données sont stockées uniquement sur cet appareil. Installez l’app sur votre NAS pour les partager automatiquement, ou utilisez Exporter / Importer.</p>`;
   }
@@ -226,7 +159,7 @@ function syncBlock() {
     </div>`;
 }
 
-function exportData() {
+export function exportData() {
   const blob = new Blob([JSON.stringify(store.state, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -236,7 +169,7 @@ function exportData() {
   toast('Sauvegarde exportée');
 }
 
-async function importData(file) {
+export async function importData(file) {
   if (!file) return;
   try {
     const data = JSON.parse(await file.text());

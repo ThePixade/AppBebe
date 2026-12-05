@@ -80,9 +80,9 @@ function agendaCard(s) {
 function orgCard(s) {
   const o = homeSummary(s);
   return `
-    <a class="card org ${o.warn ? 'is-warn' : ''}" href="#/plan" aria-label="Stock et listes">
+    <a class="card org ${o.warn ? 'is-warn' : ''}" href="#/plan" aria-label="Stock et courses">
       <span class="dot-ic">${icon(o.warn ? 'alert' : 'box', 18)}</span>
-      <span class="org-body"><b>Stock &amp; listes</b><small>${esc(o.text)}</small></span>
+      <span class="org-body"><b>Stock &amp; courses</b><small>${esc(o.text)}</small></span>
       ${icon('chevronRight', 16)}
     </a>`;
 }
@@ -194,6 +194,7 @@ export function eventRow(e) {
 
 export function mount(el, scope) {
   mountBaby(el, BABY_CTX);
+  try { if (sessionStorage.getItem('baby-edit')) { sessionStorage.removeItem('baby-edit'); setTimeout(() => startOrganizing(), 80); } } catch { /* stockage indisponible */ }
   const pa = takePending('home');
   if (pa) setTimeout(() => { const c0 = activeChild(store.state); if (c0) ({ feed: () => openFeed(c0), diaper: () => openDiaper(c0), sleep: () => toggleSleep(c0) })[pa]?.(); }, 60);
   el.addEventListener('click', (e) => {

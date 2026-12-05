@@ -31,28 +31,41 @@ async function api(method, body, query = '') {
 }
 async function refresh(quiet) {
   if (busy || pending > 0) return; busy = true; fetchedAt = Date.now();
-  try { const j = await api('GET'); if (pending > 0) { busy = false; return; } const next = JSON.stringify(j.photos); if (!loaded || next !== JSON.stringify(photos)) { photos = j.photos; loaded = true; failed = false; if (!quiet || document.body.dataset.page === 'album') redraw(); } else { failed = false; } }
+  try { const j = await api('GET'); if (pending > 0) { busy = false; return; } const next = JSON.stringify(j.photos); if (!loaded || next !== JSON.stringify(photos)) { photos = j.photos; loaded = true; failed = false; if (!quiet || onAlbum()) redraw(); } else { failed = false; } }
   catch { if (!loaded) { failed = true; loaded = true; redraw(); } }
   busy = false;
 }
-const redraw = () => { if (document.body.dataset.page === 'album') store.refresh(); if (viewer) paintViewer(); };
+const onAlbum = () => ['album', 'partage'].includes(document.body.dataset.page);
+const redraw = () => { if (onAlbum()) store.refresh(); if (viewer) paintViewer(); };
 
 /* ------------------------------------------------------------------ page */
-export function render(s) {
+/** Contenu de l'album (grille ou liste à imprimer), réutilisé par la page Partage. */
+export function body(s) {
   const pl = printList(), shown = photos.filter((p) => albumFilter === 'all' || (p.album || 'Général') === albumFilter);
-  const body = failed ? `<div class="card">${emptyState('image', 'Album indisponible', 'L’album est stocké sur le NAS de la famille : il faut être connecté à celui-ci.')}</div>`
+  const html = failed ? `<div class="card">${emptyState('image', 'Album indisponible', 'L’album est stocké sur le NAS de la famille : il faut être connecté à celui-ci.')}</div>`
     : !loaded ? '<p class="small faint" style="text-align:center;margin-top:30px">Chargement…</p>'
     : tab === 'print' ? printView(pl)
     : `${albums().length > 1 || albumFilter !== 'all' ? `<div class="chips-row" style="margin:0 0 12px"><button class="pill-btn ${albumFilter === 'all' ? 'is-on' : ''}" data-alb="all">Tout · ${photos.length}</button>${albums().map((a) => `<button class="pill-btn ${albumFilter === a ? 'is-on' : ''}" data-alb="${esc(a)}">${esc(a)} · ${photos.filter((p) => (p.album || 'Général') === a).length}</button>`).join('')}</div>` : ''}
        ${upload ? `<div class="card album-up"><b>Envoi des photos… ${upload.done}/${upload.total}</b><div class="progress" style="height:8px;border-radius:99px;background:var(--seg-track);overflow:hidden;margin-top:8px"><i style="display:block;height:100%;width:${Math.round(100 * upload.done / upload.total)}%;background:var(--accent,#E07F62)"></i></div></div>` : ''}
        ${shown.length ? `<div class="album-grid">${shown.map((p) => `<button class="album-cell" data-open="${p.id}" aria-label="Photo de ${esc(p.by || '')}">${isHeic(p) ? `<span class="album-heic">${icon('image', 26)}<small>HEIC</small></span>` : `<img src="${smallOf(p)}" alt="" loading="lazy">`}${p.print > 0 ? `<span class="album-print">${icon('printer', 11)} ${p.print}</span>` : ''}</button>`).join('')}</div>`
         : `<div class="card">${emptyState('image', 'Aucune photo', 'Ajoutez vos plus belles photos : elles restent en qualité d’origine, prêtes à être imprimées.')}</div>`}`;
+  return `${html}
+    ${tab === 'photos' && loaded && !failed ? `<button class="btn btn-primary btn-block mt-16" data-act="add">${icon('plus', 18)} Ajouter des photos</button><p class="small faint" style="text-align:center;margin-top:8px">Qualité d’origine, sans compression.</p>` : ''}`;
+}
+
+export const albumTab = () => tab;
+export function setAlbumTab(v) { tab = v; }
+export const printCount = () => printList().reduce((a, p) => a + p.print, 0);
+export const photoCount = () => photos.length;
+export const albumReady = () => loaded && !failed;
+
+export function render(s) {
+  const pl = printList();
   return `
     ${hubHeader(s, { back: true })}
     <section class="hero"><p class="eyebrow">Souvenirs de famille</p><h1 class="title">Album photo</h1></section>
-    ${seg('atab', [['photos', `Photos${loaded && !failed ? ` · ${photos.length}` : ''}`], ['print', `À imprimer${pl.length ? ` · ${pl.reduce((a, p) => a + p.print, 0)}` : ''}`]], tab, 'seg-lg')}
-    <div class="mt-16">${body}</div>
-    ${tab === 'photos' && loaded && !failed ? `<button class="btn btn-primary btn-block mt-16" data-act="add">${icon('plus', 18)} Ajouter des photos</button><p class="small faint" style="text-align:center;margin-top:8px">Qualité d’origine, sans compression.</p>` : ''}`;
+    ${seg('atab', [['photos', `Photos${loaded && !failed ? ` · ${photos.length}` : ''}`], ['print', `À imprimer${pl.length ? ` · ${pl.reduce((x, p) => x + p.print, 0)}` : ''}`]], tab, 'seg-lg')}
+    <div class="mt-16">${body(s)}</div>`;
 }
 
 function printView(pl) {

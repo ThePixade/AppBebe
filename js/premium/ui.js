@@ -45,6 +45,7 @@ export const DEFAULT_UI = {
   density: 'normal', radius: 'normal', cards: 'soft', contrast: false, reduceMotion: false,
   familyName: '', familyEmoji: '',
   widgets: null,                      // [{ id, size: 'S'|'M'|'L', hidden }] : ordre de l'accueil
+  barV: null,                         // version de la disposition de la barre (2 = nouvelle organisation)
   bar: null,                          // barre du bas : null = automatique, sinon liste ordonnée d'éléments (voir nav.js)
   navLabels: true,                    // noms sous les icônes de la barre
   nav: null,                          // modules de la barre du bas : null = automatique (3 premiers modules activés)
@@ -113,7 +114,7 @@ export function setUi(patch, { silent = false } = {}) {
 export function applyPreset(id) {
   const p = PRESETS.find((x) => x.id === id); if (!p) return;
   store.update((s) => {
-    const keep = { widgets: uiOf(s).widgets, nav: uiOf(s).nav, navPlus: uiOf(s).navPlus, bar: uiOf(s).bar, navLabels: uiOf(s).navLabels, mods: uiOf(s).mods, shortcuts: uiOf(s).shortcuts, familyName: uiOf(s).familyName, familyEmoji: uiOf(s).familyEmoji };
+    const keep = { widgets: uiOf(s).widgets, nav: uiOf(s).nav, navPlus: uiOf(s).navPlus, bar: uiOf(s).bar, barV: uiOf(s).barV, navLabels: uiOf(s).navLabels, mods: uiOf(s).mods, shortcuts: uiOf(s).shortcuts, familyName: uiOf(s).familyName, familyEmoji: uiOf(s).familyEmoji };
     s.ui = { ...DEFAULT_UI, ...keep, ...p.ui };
     s.theme = p.mode;
   });

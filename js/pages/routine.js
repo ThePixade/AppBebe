@@ -1,8 +1,7 @@
 import { store, activeChild } from '../store.js';
 import { icon } from '../icons.js';
 import { esc, uid, dayKey, openSheet, toast, seg, emptyState, DAY } from '../ui.js';
-import { appHeader } from '../profiles.js';
-import { babyTabs } from './babytabs.js';
+import { hubHeader } from './hub.js';
 
 /*
  * Routine : la journée type de bébé et celle de chaque parent, à cocher au fil de la journée.
@@ -27,8 +26,7 @@ export function render(s) {
   const c = activeChild(s), items = itemsOf(s, tab), done = (s.routineDone || {})[dayKey()] || {};
   const nDone = items.filter((r) => done[r.id]).length, next = items.find((r) => !done[r.id] && r.time >= nowHM()) || items.find((r) => !done[r.id]);
   return `
-    ${appHeader(s)}
-    ${babyTabs('routine')}
+    ${hubHeader(s, { back: true, backTo: '#/plus', backLabel: 'Plus' })}
     <section class="hero"><p class="eyebrow">Organiser sa journée</p><h1 class="title">${tab === 'baby' && c ? `La routine de ${esc(c.name)}` : esc(TITLES[tab])}</h1></section>
     ${seg('rwho', [['baby', 'Bébé'], ['Maman', 'Maman'], ['Papa', 'Papa']], tab, 'seg-lg')}
     ${items.length ? `

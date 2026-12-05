@@ -1,8 +1,7 @@
 import { store, activeChild, eventsOf, partnerOf, usesBreast, setBreastfeeding } from '../store.js';
 import { icon } from '../icons.js';
 import { esc, uid, dayKey, dateShort, ago, DAY, openSheet, toast, seg, emptyState, $ } from '../ui.js';
-import { appHeader } from '../profiles.js';
-import { babyTabs } from './babytabs.js';
+import { hubHeader } from './hub.js';
 
 let tab = null;
 
@@ -49,8 +48,7 @@ export function render(s) {
   const strip = Array.from({ length: 14 }, (_, i) => moods[dayKey(Date.now() - (13 - i) * DAY)]);
 
   return `
-    ${appHeader(s)}
-    ${babyTabs('parents')}
+    ${hubHeader(s, { back: true, backTo: '#/plus', backLabel: 'Plus' })}
     <section class="hero">
       <p class="eyebrow">Espace parents</p>
       <h1 class="title">Prendre soin<br>de vous aussi</h1>
