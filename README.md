@@ -64,6 +64,9 @@ Application web progressive (PWA) installable sur téléphone, **sans serveur ni
 ## Discussion de famille (v0.8.0)
 Bouton flottant en bas à droite (appui long sur un message : copier, copier le lien, supprimer ; liens cliquables ; notifications désactivables) : un fil unique partagé par tous les profils, en direct (texte, emojis, photos, partage d'un élément : courses, rendez-vous, tâches, mémo), avec pastille de messages non lus. Les messages sont stockés sur le NAS par `chat.php` (fichier `appfamille-chat.php` + dossier `appfamille-chat-img`, 500 derniers messages). Sans NAS, le bouton n'apparaît pas.
 
+## Automatisations : Home Assistant / assistant vocal (v0.13.0)
+`hook.php` permet d'ajouter une couche (`action=diaper&kind=wet|dirty|mixed`) ou un biberon (`action=bottle&ml=120`) depuis une automatisation (Home Assistant, raccourci…). Désactivé tant que le fichier secret `appfamille-hook-token` n'existe pas à côté du fichier de données ; le secret se transmet dans l'en-tête `X-Token`. L'événement apparaît dans l'app à la prochaine synchronisation (quelques secondes).
+
 ## Barre du bas modulable (v0.12.1)
 Appui long sur la barre (ou Réglages > « Personnaliser la barre du bas », ou Apparence) : choisir jusqu'à 6 éléments (Accueil, modules dont l'Album, pages Routine / Repas / Sommeil, Discussion, Réglages, bouton « + »), les réordonner, placer le « + » où l'on veut, afficher ou masquer les noms. Disponible dans toutes les éditions ; réglage synchronisé entre appareils.
 
